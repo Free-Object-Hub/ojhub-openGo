@@ -77,6 +77,23 @@ func (v clientVersion) isWorking() bool {
 var versions = []clientVersion{
 
 	{
+		Ver: "0.99.1", Date: "?? ??? 2026", Desc: "",
+		Lifecycle: LifecycleDev, State: StateWorking,
+		CSS: []asset{
+			{Href: "main.css", Query: "?ver=24"},
+		},
+		JS: []asset{
+			{Href: "core.min.js", Query: "?ver=39", Defer: true},
+		},
+		Extra: []string{
+			`<link rel="preload" href="/cli/0.99.1/main.css?ver=24" as="style">`,
+			`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
+			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwu8Zf.woff2">`,
+			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2">`,
+		},
+	},
+
+	{
 		Ver: "0.99", Date: "27 Now 2026", Desc: "GHE 2.2 based",
 		Lifecycle: LifecycleStable, State: StateWorking,
 		CSS: []asset{
@@ -86,6 +103,7 @@ var versions = []clientVersion{
 			{Href: "core.min.js", Query: "?ver=38", Defer: true},
 		},
 		Extra: []string{
+			`<link rel="preload" href="/cli/0.99/main.css?ver=24" as="style">`,
 			`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
 			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwu8Zf.woff2">`,
 			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2">`,
@@ -388,6 +406,16 @@ var versions = []clientVersion{
 	{
 		Ver: "0.8", Date: "28 Aug 2024", Desc: "Initial release",
 		Lifecycle: LifecycleArchived, State: StateWorking,
+		CSS: []asset{{Href: "main.css"}},
+		JS:  []asset{{Href: "newHelper.js", Defer: true}},
+		Extra: []string{
+			`<script defer>setTimeout(()=>document.body.style="background-color:rgb(8,3,12)",100)</script>`,
+		},
+	},
+
+	{
+		Ver: "GH1.8", Date: "24 Aug 2024", Desc: "Just GDPS Helper lostmedia version",
+		Lifecycle: LifecycleArchived, State: StateLostMedia,
 		CSS: []asset{{Href: "main.css"}},
 		JS:  []asset{{Href: "newHelper.js", Defer: true}},
 		Extra: []string{

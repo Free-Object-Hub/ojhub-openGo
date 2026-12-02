@@ -228,7 +228,8 @@ func IndexParser(w http.ResponseWriter, r *http.Request) {
 		%s
 		<title>Object Hub</title>
 		<link rel=icon>
-		%s%s%s<style id=wikiStyle></style>
+		%s%s%s
+		<style id=wikiStyle></style>
 	</head>
 	<body style="background-color:var(--color-bg)">
 		<div id=1st></div>
@@ -237,5 +238,5 @@ func IndexParser(w http.ResponseWriter, r *http.Request) {
 		</div>
 		<div id=alerts class=alerts></div>
 	</body>
-</html>`, buildMetaTags(r), cssTags.String(), extra.String(), jsTags.String())
+</html>`, buildMetaTags(r), extra.String(), cssTags.String(), jsTags.String())
 }
