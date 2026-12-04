@@ -23,21 +23,11 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 ## Current infrastructure:
 - Go 1.26
 - Mariadb 11.8, but any other modern version can be used
-- (optional) redis 8.8.0
 
-## Long-term goal (almost closed):
-- Minimal resource consumption
-- High portability
+## Long-term goal:
 - 100% compatibility with legacy-php
 - 100% compatibility with supported versions of object hub
+- High portability
 - Normal and documented infrastructure
-- MaxMind GeoLite2
-
-## checklist (chatgpt suggested I add)
-- Production? yes
-- Loader 1.10? Already 1.40
-- Useful links? well, sorry I'm still not good at organizing repositories
-- How much API is ready? 92 / 97 endpoints
-- What will be ported next? wiki files
-- What will be fixed next? I'll add redis where I was lazy because "eh the load is nothing anyway"
-- What will I do when I'm in the mood? install.sh script, with support for freebsd, debian linux, termux
+- Migrate to SQLite
+- Create federated protocol with standalone nodes and centralized head-node with all admin perms
