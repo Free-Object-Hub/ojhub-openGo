@@ -31,3 +31,12 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 - Normal and documented infrastructure
 - Migrate to SQLite
 - Create federated protocol with standalone nodes and centralized head-node with all admin perms
+
+## Federation?
+YES! i'm really want to create centralized federation  
+  
+### How?
+Object Hub node - standalone openGo-instance, part of our fedetation. Any changes here (like project verification, or gain admin access) are local  
+Object Hub head node - standalone openGo-instance, part of our fedetation. Any changes here are global and will be sent to every node  
+
+TODO: Everything i guess
