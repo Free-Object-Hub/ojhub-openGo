@@ -328,9 +328,42 @@ var versions = []clientVersion{
 
 	{Ver: "0.97.3", Date: "20 Dec 2025", Desc: "", Lifecycle: LifecycleArchived, State: StateLostMedia},
 
-	{Ver: "0.97.2", Date: "6 Dec 2025", Desc: "", Lifecycle: LifecycleArchived, State: StateLostMedia},
+	{
+		Ver: "0.97.2", Date: "6 Dec 2025", Desc: "",
+		Lifecycle: LifecycleArchived, State: StateWorking,
+		CSS: []asset{
+			{Href: "main.css", Query: "?ver=20"},
+			{Href: "window.css", Query: "?ver=20"},
+		},
+		JS: []asset{
+			{Href: "newHelper202.js", Query: "?helper=21", Defer: true},
+			{Href: "nhConfig.js", Query: "?helper=21", Defer: true},
+			{Href: "ojhub.js", Query: "?ver=21", Defer: true},
+		},
+		Extra: []string{
+			`<link rel="preconnect" href="https://fonts.googleapis.com">`,
+			`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
+			`<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">`,
+			`<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Huninn&family=Manrope:wght@200..800&family=News+Cycle:wght@400;700&family=Unbounded:wght@200..900&display=swap" rel="stylesheet">`,
+		},
+	},
 
 	{Ver: "0.97.1", Date: "26 Nov 2025", Desc: "", Lifecycle: LifecycleArchived, State: StateLostMedia},
+
+	{
+		Ver: "0.97.02", Date: "17 Nov 2025", Desc: "",
+		Lifecycle: LifecycleArchived, State: StateWorking,
+		CSS: []asset{
+			{Href: "main.css", Query: "?ver=20"},
+			{Href: "window.css", Query: "?ver=20"},
+		},
+		JS: []asset{
+			{Href: "newHelper202.js", Query: "?helper=21", Defer: true},
+			{Href: "nhConfig.js", Query: "?helper=21", Defer: true},
+			{Href: "ojhub.js", Query: "?helper=21", Defer: true},
+		},
+		Extra: []string{},
+	},
 
 	{Ver: "0.97", Date: "17 Nov 2025", Desc: "newHelper.js 2.0 release", Lifecycle: LifecycleArchived, State: StateLostMedia},
 
