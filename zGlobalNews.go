@@ -2,24 +2,38 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"log"
 	"net/http"
 	"strconv"
+	"time"
 
 	"golang.org/x/sync/errgroup"
 )
 
 func GlobalNews(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	page, err := strconv.Atoi(r.URL.Query().Get("page"))
-	if err != nil {
+	if err != nil || page < 0 {
 		page = 0
 	}
-	news, err := GetGlobalNews(page)
-	if err != nil {
-		http.Error(w, "Error fetching news", http.StatusInternalServerError)
-		log.Println(err)
-		return
+	cacheKey := fmt.Sprintf("newsGlobal:%d", page)
+	news := []News{}
+	cached, err := RamGet(cacheKey)
+	if err == nil && cached != "" {
+		if err := json.Unmarshal([]byte(cached), &news); err != nil {
+			log.Printf("Failed to decode cached news: %v", err)
+		}
+	}
+	if cached == "" {
+		news, err = GetGlobalNews(page)
+		if err != nil {
+			http.Error(w, "Error fetching news", http.StatusInternalServerError)
+			log.Println(err)
+			return
+		}
+		if data, err := json.Marshal(news); err == nil {
+			_ = RamSet(cacheKey, string(data), 10*time.Second)
+		}
 	}
 	rendered := NewsRenderListLegacy(news)
 	if err := json.NewEncoder(w).Encode(rendered); err != nil {
@@ -28,21 +42,33 @@ func GlobalNews(w http.ResponseWriter, r *http.Request) {
 }
 
 func LocalNews(w http.ResponseWriter, r *http.Request) {
-	w.Header().Set("Access-Control-Allow-Origin", "*")
 	page, err := strconv.Atoi(r.URL.Query().Get("page"))
-	if err != nil {
+	if err != nil || page < 0 {
 		page = 0
 	}
 	gdpsId, err := strconv.Atoi(r.URL.Query().Get("id"))
 	if err != nil {
-		http.Error(w, "Error converting gdpsId", http.StatusInternalServerError)
+		http.Error(w, "Error converting gdpsId", http.StatusBadRequest)
 		return
 	}
-	news, err := GetLocalNews(gdpsId, page)
-	if err != nil {
-		http.Error(w, "Error fetching news", http.StatusInternalServerError)
-		log.Println(err)
-		return
+	cacheKey := fmt.Sprintf("news:%d:%d", gdpsId, page)
+	news := []News{}
+	cached, err := RamGet(cacheKey)
+	if err == nil && cached != "" {
+		if err := json.Unmarshal([]byte(cached), &news); err != nil {
+			log.Printf("Failed to decode cached news: %v", err)
+		}
+	}
+	if cached == "" {
+		news, err = GetLocalNews(gdpsId, page)
+		if err != nil {
+			http.Error(w, "Error fetching news", http.StatusInternalServerError)
+			log.Println(err)
+			return
+		}
+		if data, err := json.Marshal(news); err == nil {
+			_ = RamSet(cacheKey, string(data), 10*time.Second)
+		}
 	}
 	rendered := NewsRenderListLegacy(news)
 	if err := json.NewEncoder(w).Encode(rendered); err != nil {

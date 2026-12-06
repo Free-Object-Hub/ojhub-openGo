@@ -59,7 +59,7 @@ func GDPSopener(w http.ResponseWriter, r *http.Request) {
 	})
 
 	g.Go(func() error {
-		cached, err := RamGet(fmt.Sprintf("news:%d", id))
+		cached, err := RamGet(fmt.Sprintf("news:%d:0", id))
 		if err != nil {
 			return err
 		}
