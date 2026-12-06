@@ -52,10 +52,11 @@ func LocalNews(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	cacheKey := fmt.Sprintf("news:%d:%d", gdpsId, page)
-	news := []News{}
+	var news []News
+	var rendered []interface{}
 	cached, err := RamGet(cacheKey)
 	if err == nil && cached != "" {
-		if err := json.Unmarshal([]byte(cached), &news); err != nil {
+		if err := json.Unmarshal([]byte(cached), &rendered); err != nil {
 			log.Printf("Failed to decode cached news: %v", err)
 		}
 	}
@@ -66,11 +67,12 @@ func LocalNews(w http.ResponseWriter, r *http.Request) {
 			log.Println(err)
 			return
 		}
-		if data, err := json.Marshal(news); err == nil {
+		rendered = NewsRenderListLegacy(news)
+		if data, err := json.Marshal(rendered); err == nil {
 			_ = RamSet(cacheKey, string(data), 10*time.Second)
 		}
 	}
-	rendered := NewsRenderListLegacy(news)
+	log.Println(gdpsId, page, rendered)
 	if err := json.NewEncoder(w).Encode(rendered); err != nil {
 		http.Error(w, "News data error", http.StatusInternalServerError)
 	}

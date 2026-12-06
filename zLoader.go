@@ -83,7 +83,7 @@ var versions = []clientVersion{
 			{Href: "main.css", Query: "?ver=24"},
 		},
 		JS: []asset{
-			{Href: "core.min.js", Query: "?ver=39", Defer: true},
+			{Href: "core.min.js", Query: "?ver=41", Defer: true},
 		},
 		Extra: []string{
 			`<link rel="preload" href="/cli/0.99.1/main.css?ver=24" as="style">`,
@@ -100,7 +100,7 @@ var versions = []clientVersion{
 			{Href: "main.css", Query: "?ver=24"},
 		},
 		JS: []asset{
-			{Href: "core.min.js", Query: "?ver=38", Defer: true},
+			{Href: "core.min.js", Query: "?ver=39", Defer: true},
 		},
 		Extra: []string{
 			`<link rel="preload" href="/cli/0.99/main.css?ver=24" as="style">`,

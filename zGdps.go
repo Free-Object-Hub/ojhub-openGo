@@ -77,7 +77,7 @@ func GDPSopener(w http.ResponseWriter, r *http.Request) {
 			return err
 		}
 		return RamSet(
-			fmt.Sprintf("news:%d", id),
+			fmt.Sprintf("news:%d:0", id),
 			string(newsJSON),
 			10*time.Minute,
 		)
