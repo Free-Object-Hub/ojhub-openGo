@@ -10,6 +10,8 @@ TMP="/tmp/ojhub-go.new"
 
 echo "==> Building..."
 CGO_ENABLED=0 GOAMD64=v3 go127 build -pgo=auto -trimpath -ldflags="-s -w" -o ojhub-go .
+# arm variant
+#CGO_ENABLED=0 GOARCH=arm64 go127 build -pgo=auto -trimpath -ldflags="-s -w" -o ojhub-go .
 
 echo "==> Uploading..."
 $SCP ojhub-go "$REMOTE:$TMP"
