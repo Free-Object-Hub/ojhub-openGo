@@ -448,7 +448,7 @@ var versions = []clientVersion{
 
 	{
 		Ver: "GH1.8", Date: "24 Aug 2024", Desc: "Just GDPS Helper lostmedia version",
-		Lifecycle: LifecycleArchived, State: StateLostMedia,
+		Lifecycle: LifecycleArchived, State: StateWorking,
 		CSS: []asset{{Href: "main.css"}},
 		JS:  []asset{{Href: "newHelper.js", Defer: true}},
 		Extra: []string{
