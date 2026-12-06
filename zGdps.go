@@ -71,10 +71,7 @@ func GDPSopener(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return err
 		}
-		news := make([][]interface{}, 0, len(newsPre))
-		for _, n := range newsPre {
-			news = append(news, n.NewsRenderLegacy())
-		}
+		news := NewsRenderListLegacy(newsPre)
 		newsJSON, err = json.Marshal(news)
 		if err != nil {
 			return err

@@ -72,7 +72,7 @@ func vacUnapply(w http.ResponseWriter, r *http.Request) {
 
 type VacancyPageResponse struct {
 	GDPS     map[string]Vacan `json:"gdps"`
-	Comments []CommResp       `json:"comments"`
+	Comments []interface{}    `json:"comments"`
 }
 
 func GetVacancyPage(vacID, userID int) (*VacancyPageResponse, error) {

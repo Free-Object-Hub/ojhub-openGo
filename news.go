@@ -136,6 +136,27 @@ func (p News) NewsRender() NewsResp {
 	}
 }
 
+const newsPageSize = 10
+
+// NewsRenderListLegacy рендерит страницу новостей
+// 11-й элемент (индекс 10) нужен клиенту только как маркер "есть ещё",
+// поэтому вместо полного рендера отдаём 0 и экономим трафик
+func NewsRenderListLegacy(list []News) []interface{} {
+	n := len(list)
+	if n > newsPageSize+1 {
+		n = newsPageSize + 1
+	}
+	rendered := make([]interface{}, n)
+	for i := 0; i < n; i++ {
+		if i == newsPageSize {
+			rendered[i] = 0
+			continue
+		}
+		rendered[i] = list[i].NewsRenderLegacy()
+	}
+	return rendered
+}
+
 func (p News) NewsRenderLegacy() []interface{} {
 	gdpsId := ChannelIdsToString(p.GdpsChannel) + strconv.Itoa(p.GdpsId)
 	userName := p.UserName

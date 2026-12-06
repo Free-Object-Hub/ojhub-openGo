@@ -21,10 +21,7 @@ func GlobalNews(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	rendered := make([][]interface{}, len(news))
-	for i, n := range news {
-		rendered[i] = n.NewsRenderLegacy()
-	}
+	rendered := NewsRenderListLegacy(news)
 	if err := json.NewEncoder(w).Encode(rendered); err != nil {
 		http.Error(w, "News data error", http.StatusInternalServerError)
 	}
@@ -47,10 +44,7 @@ func LocalNews(w http.ResponseWriter, r *http.Request) {
 		log.Println(err)
 		return
 	}
-	rendered := make([][]interface{}, len(news))
-	for i, n := range news {
-		rendered[i] = n.NewsRenderLegacy()
-	}
+	rendered := NewsRenderListLegacy(news)
 	if err := json.NewEncoder(w).Encode(rendered); err != nil {
 		http.Error(w, "News data error", http.StatusInternalServerError)
 	}
@@ -58,7 +52,7 @@ func LocalNews(w http.ResponseWriter, r *http.Request) {
 
 type NewsOneResp struct {
 	Gdps     map[string][]interface{} `json:"gdps"`
-	Comments []CommResp               `json:"comments"`
+	Comments []interface{}            `json:"comments"`
 }
 
 func NewsGetOne(w http.ResponseWriter, r *http.Request) {
@@ -71,7 +65,7 @@ func NewsGetOne(w http.ResponseWriter, r *http.Request) {
 	//
 	var (
 		news  *News
-		comms []CommResp
+		comms []interface{}
 	)
 	g, _ := errgroup.WithContext(r.Context())
 	g.Go(func() error {

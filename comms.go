@@ -68,16 +68,20 @@ func COMMfetchById(ID int) (*Comm, error) {
 	return &comm, nil
 }
 
-func GetComms(channel int, whereIz int, page int) ([]CommResp, error) {
+const commsPageSize = 10
+
+func GetComms(channel int, whereIz int, page int) ([]interface{}, error) {
+	if page < 0 {
+		page = 0
+	}
 	cacheKey := fmt.Sprintf("comms:%d:%d", channel, whereIz)
 	if page == 0 {
-		var err error
 		cached, err := RamGet(cacheKey)
 		if err != nil {
 			return nil, err
 		}
 		if cached != "" {
-			var comments []CommResp
+			var comments []interface{}
 			if err := json.Unmarshal([]byte(cached), &comments); err != nil {
 				log.Printf("Failed to decode cached comments %s: %v", cacheKey, err)
 			} else {
@@ -85,38 +89,35 @@ func GetComms(channel int, whereIz int, page int) ([]CommResp, error) {
 			}
 		}
 	}
+
 	var comments []Comm
 	query := `SELECT c.*, u.username as uUsername, u.nickname as uNickname, u.priority as uPriority 
 	FROM comments c
 	LEFT JOIN users u ON c.userId = u.userId
 	WHERE c.whereIz = ? AND c.channel = ? ORDER BY c.ID DESC LIMIT 11 OFFSET ?`
-	if page < 0 {
-		page = 0
+	offset := page * commsPageSize
+	if err := DB.Select(&comments, query, whereIz, channel, offset); err != nil {
+		return nil, err
 	}
-	offset := page * 10
-	err := DB.Select(
-		&comments,
-		query,
-		whereIz,
-		channel,
-		offset,
-	)
-	result := make([]CommResp, len(comments))
+
+	result := make([]interface{}, len(comments))
 	for i, comm := range comments {
+		if i == commsPageSize {
+			// 11-й элемент нужен клиенту только как маркер "есть ещё"
+			result[i] = 0
+			continue
+		}
 		result[i] = comm.CommRender()
 	}
+
 	if page == 0 {
 		if commCache, err := json.Marshal(result); err != nil {
-			log.Printf("Failed to decode cached comments %s: %v", cacheKey, err)
+			log.Printf("Failed to encode comments cache %s: %v", cacheKey, err)
 		} else {
-			RamSet(
-				fmt.Sprintf("comms:%d:%d", channel, whereIz),
-				string(commCache),
-				10*time.Minute,
-			)
+			RamSet(cacheKey, string(commCache), 10*time.Minute)
 		}
 	}
-	return result, err
+	return result, nil
 }
 
 type CommResp [8]interface{}
