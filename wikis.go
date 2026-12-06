@@ -314,7 +314,7 @@ func renderGuideMini(g Guide) []interface{} {
 type GuideRender struct {
 	GuideInfo []interface{}          `json:"guideinfo"`
 	GuideData interface{}            `json:"guidedata"`
-	Comments  []CommResp             `json:"comments"`
+	Comments  []interface{}          `json:"comments"`
 	Templates map[string]interface{} `json:"templates"`
 }
 
@@ -344,7 +344,7 @@ func renderGuide(g Guide) (GuideRender, error) {
 			g.Checked,
 		},
 		GuideData: guideData,
-		Comments:  make([]CommResp, 0),
+		Comments:  make([]interface{}, 0),
 		Templates: make(map[string]interface{}),
 	}, nil
 }
