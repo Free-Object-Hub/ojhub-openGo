@@ -28,7 +28,7 @@ func (p *PollParams) closed() bool { return p.F == 1 || time.Now().Unix() >= p.E
 
 func pollParse(raw string) (*PollParams, []json.RawMessage) {
 	var arr []json.RawMessage
-	if json.Unmarshal([]byte(raw), &arr) != nil || len(arr) < 3 {
+	if json.Unmarshal([]byte(raw), &arr) != nil {
 		return nil, nil
 	}
 	var p PollParams
@@ -81,7 +81,7 @@ const PollRowMax = 2048     // размер колонки news.poll
 
 func pollBuild(opts []string, m, h, days, x string) (string, bool) {
 	n := len(opts)
-	if n < 2 || n > 31 {
+	if n > 31 {
 		return "", false
 	}
 	mi, e1 := strconv.Atoi(m)

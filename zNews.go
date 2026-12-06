@@ -96,8 +96,15 @@ func AddNews(w http.ResponseWriter, r *http.Request) {
 		imageExt = newsImageExt
 	}
 
+	get := func(k string) string {
+		if v := form.Value[k]; len(v) > 0 {
+			return v[0]
+		}
+		return ""
+	}
+
 	poll := ""
-	if opts := form.Value["pollOpt[]"]; len(opts) > 0 {
+	if opts := form.Value["pollOpt[]"]; len(opts) > 0 || get("pollX") == "1" {
 		get := func(k string) string {
 			if v := form.Value[k]; len(v) > 0 {
 				return v[0]
