@@ -3,6 +3,7 @@ package main
 import (
 	"crypto/rand"
 	"crypto/sha256"
+	"database/sql"
 	"encoding/binary"
 	"encoding/hex"
 	"encoding/json"
@@ -33,19 +34,21 @@ func ExtractIP(r *http.Request) string {
 
 // #region users
 type User struct {
-	UserId    int       `json:"ID" db:"userId"`
-	Username  string    `json:"username" db:"username"`
-	Nickname  string    `json:"nickname,omitempty" db:"nickname"`
-	CommTime  int       `json:"-" db:"commTime"`
-	Password  string    `json:"-" db:"password"`
-	Mail      string    `json:"-" db:"mail"`
-	Activated int       `json:"isActive" db:"activated"`
-	Code      string    `json:"-" db:"code"`
-	Priority  int       `json:"role" db:"priority"`
-	Token     string    `json:"token,omitempty" db:"token"`
-	Resume    string    `json:"resume" db:"resume"`
-	Socials   string    `json:"socials" db:"socials"`
-	CityData  [2]string `json:"cityData" db:"cityData"`
+	UserId      int            `json:"ID" db:"userId"`
+	Username    string         `json:"username" db:"username"`
+	Nickname    string         `json:"nickname,omitempty" db:"nickname"`
+	CommTime    int            `json:"-" db:"commTime"`
+	Password    string         `json:"-" db:"password"`
+	Mail        string         `json:"-" db:"mail"`
+	Activated   int            `json:"isActive" db:"activated"`
+	Code        string         `json:"-" db:"code"`
+	Priority    int            `json:"role" db:"priority"`
+	Token       string         `json:"token,omitempty" db:"token"`
+	Resume      string         `json:"resume" db:"resume"`
+	Socials     string         `json:"socials" db:"socials"`
+	CityData    [2]string      `json:"cityData" db:"cityData"`
+	UsernameKey sql.NullString `db:"usernameKey" json:"-"`
+	MailKey     sql.NullString `db:"mailKey" json:"-"`
 }
 
 type UserResponse struct {

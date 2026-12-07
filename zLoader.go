@@ -83,7 +83,24 @@ var versions = []clientVersion{
 			{Href: "main.css", Query: "?ver=24"},
 		},
 		JS: []asset{
-			{Href: "core.min.js", Query: "?ver=41", Defer: true},
+			{Href: "core.min.js", Query: "?ver=42", Defer: true},
+		},
+		Extra: []string{
+			`<link rel="preload" href="/cli/0.99.1/main.css?ver=24" as="style">`,
+			`<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`,
+			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwu8Zf.woff2">`,
+			`<link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/unbounded/v12/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2">`,
+		},
+	},
+
+	{
+		Ver: "0.99.1", Date: "6 Dec 2026", Desc: "",
+		Lifecycle: LifecycleDev, State: StateWorking,
+		CSS: []asset{
+			{Href: "main.css", Query: "?ver=24"},
+		},
+		JS: []asset{
+			{Href: "core.min.js", Query: "?ver=42", Defer: true},
 		},
 		Extra: []string{
 			`<link rel="preload" href="/cli/0.99.1/main.css?ver=24" as="style">`,
@@ -100,7 +117,7 @@ var versions = []clientVersion{
 			{Href: "main.css", Query: "?ver=24"},
 		},
 		JS: []asset{
-			{Href: "core.min.js", Query: "?ver=39", Defer: true},
+			{Href: "core.min.js", Query: "?ver=2", Defer: true},
 		},
 		Extra: []string{
 			`<link rel="preload" href="/cli/0.99/main.css?ver=24" as="style">`,
