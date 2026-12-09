@@ -95,7 +95,7 @@ var versions = []clientVersion{
 
 	{
 		Ver: "0.99.1", Date: "6 Dec 2026", Desc: "",
-		Lifecycle: LifecycleDev, State: StateWorking,
+		Lifecycle: LifecycleStable, State: StateWorking,
 		CSS: []asset{
 			{Href: "main.css", Query: "?ver=24"},
 		},
@@ -112,7 +112,7 @@ var versions = []clientVersion{
 
 	{
 		Ver: "0.99", Date: "27 Now 2026", Desc: "GHE 2.2 based",
-		Lifecycle: LifecycleStable, State: StateWorking,
+		Lifecycle: LifecycleSupported, State: StateWorking,
 		CSS: []asset{
 			{Href: "main.css", Query: "?ver=24"},
 		},
@@ -201,7 +201,7 @@ var versions = []clientVersion{
 
 	{
 		Ver: "0.98.2", Date: "8 Oct 2026", Desc: "portfolio init AND easy-css init",
-		Lifecycle: LifecycleSupported, State: StateWorking,
+		Lifecycle: LifecycleLegacy, State: StateWorking,
 		CSS: []asset{
 			{Href: "main.css", Query: "?ver=22"},
 		},
