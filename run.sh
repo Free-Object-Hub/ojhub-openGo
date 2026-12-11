@@ -4,6 +4,7 @@ export SQL_USER="ojhub"
 export SQL_PASSWD="passwd"
 export SQL_HOST="localhost"
 export SQL_PORT="3306"
+export SQLITE_PATH="ojhub.db"
 
 export RAMDB_HOST="localhost"
 export RAMDB_PORT="6379"
@@ -26,6 +27,30 @@ export ALTCHA_SECRET="NOPE"
 
 export GOFLAGS="-buildvcs=false"
 
-#go126 run .
-/home/miobomb/go/bin/air
-#./ojhub-go
+GO="${GO:-go127}"
+
+case "$1" in
+	tools)
+		shift
+		if [ -z "$1" ]; then
+			echo "Использование: ./run.sh tools <имя> [аргументы]"
+			echo "Доступные утилиты:"
+			ls tools
+			exit 1
+		fi
+		name="$1"
+		shift
+		exec $GO run "./tools/$name" "$@"
+		;;
+	"")
+		#go127 run .
+		exec /home/miobomb/go/bin/air
+		#./ojhub-go
+		;;
+	*)
+		echo "Неизвестная команда: $1"
+		echo "  ./run.sh                      — запуск сервера (air)"
+		echo "  ./run.sh tools <имя> [арги]   — запуск утилиты из ./tools"
+		exit 1
+		;;
+esac
