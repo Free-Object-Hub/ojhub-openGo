@@ -8,9 +8,10 @@ import (
 	"os"
 	"time"
 
-	_ "github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/oschwald/geoip2-golang/v2"
+	_ "modernc.org/sqlite"
+	//_ "github.com/go-sql-driver/mysql"
 )
 
 var DB *sqlx.DB
@@ -54,14 +55,20 @@ func InitDB() {
 var GeoDb *geoip2.Reader
 
 func InitGeoDb() {
-	var err error
-	GeoDb, err = geoip2.Open("GeoLite2-City.mmdb")
+	db, err := geoip2.Open("GeoLite2-City.mmdb")
 	if err != nil {
-		log.Fatalf("Failed to open database: %v", err)
+		log.Printf("Warning: GeoLite2-City.mmdb not available, geo disabled (always Unknown/Unknown): %v", err)
+		GeoDb = nil
+		return
 	}
+	GeoDb = db
+	log.Println("> GeoIP database loaded")
 }
 
 func GetCity(preIp string) ([2]string, error) {
+	if GeoDb == nil {
+		return [2]string{"Unknown", "Unknown"}, nil
+	}
 	if preIp == "127.0.0.1" {
 		return [2]string{"Localhost", "CurrentPC"}, nil
 	}
