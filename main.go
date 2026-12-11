@@ -94,7 +94,7 @@ import (
 // below you will find the proxy mechanism that handles this
 var (
 	HELPER_VER   = "133"
-	REVISION_NUM = "5"
+	REVISION_NUM = "6"
 	apiAddr      = "/server/" + HELPER_VER + "/"
 	php          = ".php"
 	HELPER_URL   = "https://objecthub.xyz/"

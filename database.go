@@ -12,44 +12,42 @@ import (
 	"github.com/oschwald/geoip2-golang/v2"
 	_ "modernc.org/sqlite"
 	//_ "github.com/go-sql-driver/mysql"
+	_ "embed"
 )
 
 var DB *sqlx.DB
 
+//go:embed sqlite.sql
+var schemaSQL string
+
 func InitDB() {
-	user := getEnv("SQL_USER", "root")
-	password := getEnv("SQL_PASSWD", "gdpshelper")
-	host := getEnv("SQL_HOST", "localhost")
-	port := getEnv("SQL_PORT", "3306")
-	database := getEnv("SQL_DB", "cfmotru_ojhub")
-	//
-	log.Printf("> Connecting to DB: user=%s, host=%s, port=%s, DB=%s",
-		user, host, port, database)
-	//
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%s)/%s?charset=utf8mb4&parseTime=true&loc=Local&timeout=30s&interpolateParams=true",
-		user, password, host, port, database)
-	//
+	path := getEnv("SQLITE_PATH", "ojhub.db")
+	log.Printf("> Opening SQLite DB: %s", path)
+	dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)", path)
 	var err error
-	//
-	DB, err = sqlx.Open("mysql", dsn)
+	DB, err = sqlx.Open("sqlite", dsn)
 	if err != nil {
-		DB.Close()
 		log.Fatalf("Failed to open database: %v", err)
 	}
-	//
-	DB.SetConnMaxLifetime(15 * time.Minute)
-	DB.SetConnMaxIdleTime(5 * time.Minute)
-	DB.SetMaxOpenConns(60)
-	DB.SetMaxIdleConns(10)
-	//
+	// SQLite: один писатель за раз. Для эксперимента держим 1 соединение,
+	// чтобы не ловить SQLITE_BUSY.
+	DB.SetMaxOpenConns(1)
+	DB.SetMaxIdleConns(1)
+	DB.SetConnMaxLifetime(0)
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	//
 	if err := DB.PingContext(ctx); err != nil {
-		log.Fatalf("Failed to connect to database: %v", err)
+		log.Fatalf("Failed to open SQLite database: %v", err)
 	}
-	//
-	log.Println("> Successfully connected to MySQL database")
+	if _, err := DB.Exec(schemaSQL); err != nil {
+		log.Fatalf("Failed to apply SQLite schema: %v", err)
+	}
+	var n int
+	if err := DB.Get(&n, "SELECT count(*) FROM sqlite_master WHERE type='table'"); err != nil {
+		log.Fatalf("schema check failed: %v", err)
+	}
+	log.Printf("> Schema applied, tables in DB: %d (schema.sql bytes: %d)", n, len(schemaSQL))
+	log.Println("> Successfully opened SQLite database")
 }
 
 var GeoDb *geoip2.Reader
