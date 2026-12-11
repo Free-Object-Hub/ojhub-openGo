@@ -21,15 +21,13 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 - Maintaining a relatively unified style everywhere  
 
 ## Current infrastructure:
-- Go 1.26
-- Mariadb 11.8, but any other modern version can be used
+- Go 1.27
 
 ## Long-term goal:
+- Absolute portability
 - 100% compatibility with legacy-php
 - 100% compatibility with supported versions of object hub
-- High portability
 - Normal and documented infrastructure
-- Migrate to SQLite
 - Create federated protocol with standalone nodes and centralized head-node with all admin perms
 
 ## Federation?
