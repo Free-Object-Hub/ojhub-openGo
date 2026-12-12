@@ -2,17 +2,20 @@ package main
 
 import (
 	"context"
+	"database/sql/driver"
+	"errors"
 	"fmt"
 	"log"
 	"net/netip"
 	"os"
+	"strings"
 	"time"
 
+	_ "embed"
+	"github.com/go-sql-driver/mysql"
 	"github.com/jmoiron/sqlx"
 	"github.com/oschwald/geoip2-golang/v2"
-	_ "modernc.org/sqlite"
-	//_ "github.com/go-sql-driver/mysql"
-	_ "embed"
+	sqlite "modernc.org/sqlite"
 )
 
 var DB *sqlx.DB
@@ -21,33 +24,84 @@ var DB *sqlx.DB
 var schemaSQL string
 
 func InitDB() {
-	path := getEnv("SQLITE_PATH", "ojhub.db")
-	log.Printf("> Opening SQLite DB: %s", path)
-	dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)", path)
+	driverName := getEnv("DB_DRIVER", "sqlite")
 	var err error
-	DB, err = sqlx.Open("sqlite", dsn)
+	switch driverName {
+	case "mysql":
+		dsn := getEnv("MYSQL_DSN", "")
+		if dsn == "" {
+			log.Fatal("DB_DRIVER=mysql, but MYSQL_DSN is empty")
+		}
+		cfg, perr := mysql.ParseDSN(dsn)
+		if perr != nil {
+			log.Fatalf("Bad MYSQL_DSN: %v", perr)
+		}
+		cfg.ClientFoundRows = true // RowsAffected = matched rows, as in SQLite
+		log.Printf("> Opening MySQL DB: %s@%s/%s", cfg.User, cfg.Addr, cfg.DBName)
+		DB, err = sqlx.Open("mysql", cfg.FormatDSN())
+		if err == nil {
+			DB.SetMaxOpenConns(25)
+			DB.SetMaxIdleConns(5)
+			DB.SetConnMaxLifetime(5 * time.Minute)
+		}
+	case "sqlite":
+		sqlite.MustRegisterDeterministicScalarFunction("lower", 1,
+			func(ctx *sqlite.FunctionContext, args []driver.Value) (driver.Value, error) {
+				switch v := args[0].(type) {
+				case string:
+					return strings.ToLower(v), nil
+				case []byte:
+					return strings.ToLower(string(v)), nil
+				default:
+					return v, nil
+				}
+			})
+		path := getEnv("SQLITE_PATH", "ojhub.db")
+		log.Printf("> Opening SQLite DB: %s", path)
+		dsn := fmt.Sprintf("file:%s?_pragma=busy_timeout(5000)&_pragma=journal_mode(WAL)&_pragma=synchronous(NORMAL)&_pragma=foreign_keys(1)", path)
+		DB, err = sqlx.Open("sqlite", dsn)
+		if err == nil {
+			DB.SetMaxOpenConns(1)
+			DB.SetMaxIdleConns(1)
+			DB.SetConnMaxLifetime(0)
+		}
+	default:
+		log.Fatalf("Unknown DB_DRIVER %q (use sqlite or mysql)", driverName)
+	}
 	if err != nil {
 		log.Fatalf("Failed to open database: %v", err)
 	}
-	// SQLite: один писатель за раз. Для эксперимента держим 1 соединение,
-	// чтобы не ловить SQLITE_BUSY.
-	DB.SetMaxOpenConns(1)
-	DB.SetMaxIdleConns(1)
-	DB.SetConnMaxLifetime(0)
+
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	if err := DB.PingContext(ctx); err != nil {
-		log.Fatalf("Failed to open SQLite database: %v", err)
+		log.Fatalf("Failed to connect to %s: %v", driverName, err)
 	}
-	if _, err := DB.Exec(schemaSQL); err != nil {
-		log.Fatalf("Failed to apply SQLite schema: %v", err)
+
+	if driverName == "sqlite" {
+		if _, err := DB.Exec(schemaSQL); err != nil {
+			log.Fatalf("Failed to apply SQLite schema: %v", err)
+		}
+		var n int
+		if err := DB.Get(&n, "SELECT count(*) FROM sqlite_master WHERE type='table'"); err != nil {
+			log.Fatalf("schema check failed: %v", err)
+		}
+		log.Printf("> Schema applied, tables in DB: %d (sqlite.sql bytes: %d)", n, len(schemaSQL))
 	}
-	var n int
-	if err := DB.Get(&n, "SELECT count(*) FROM sqlite_master WHERE type='table'"); err != nil {
-		log.Fatalf("schema check failed: %v", err)
+	log.Printf("> Successfully opened %s database", driverName)
+}
+
+func isDuplicate(err error) bool {
+	var me *mysql.MySQLError
+	if errors.As(err, &me) {
+		return me.Number == 1062
 	}
-	log.Printf("> Schema applied, tables in DB: %d (schema.sql bytes: %d)", n, len(schemaSQL))
-	log.Println("> Successfully opened SQLite database")
+	var se *sqlite.Error
+	if errors.As(err, &se) {
+		c := se.Code()
+		return c == 2067 || c == 1555 // UNIQUE / PRIMARYKEY
+	}
+	return false
 }
 
 var GeoDb *geoip2.Reader

@@ -16,7 +16,6 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/go-sql-driver/mysql"
 	"golang.org/x/crypto/bcrypt"
 	"golang.org/x/text/unicode/norm"
 )
@@ -75,7 +74,6 @@ func newLimiter(max int, win time.Duration) *limiter {
 	return l
 }
 func (l *limiter) blocked(k string) bool {
-	return false
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	b := l.m[k]
@@ -224,7 +222,6 @@ func checkPw(user *User, p string) bool {
 }
 
 func captchaOK(p string) bool {
-	return true
 	if len(p) > 8192 {
 		return false
 	}
@@ -266,15 +263,6 @@ func findUser(ident string) *User {
 		return nil
 	}
 	return u
-}
-
-// единственное место с MySQL-спецификой (при переезде на SQLite меняется только оно)
-func dupKeyMsg(err error) string {
-	var me *mysql.MySQLError
-	if errors.As(err, &me) && me.Number == 1062 {
-		return me.Message
-	}
-	return ""
 }
 
 // общий хвост: устройство + init_ojhub
@@ -402,12 +390,8 @@ func userRegister(w http.ResponseWriter, r *http.Request) {
 		"INSERT INTO users (username, password, mail, code, priority, token, usernameKey, mailKey) VALUES (?,?,?,?,0,?,?,?)",
 		username, hash, mail, activated, token, usernameKey(username), mail)
 	if err != nil {
-		if msg := dupKeyMsg(err); msg != "" {
-			if strings.Contains(msg, "uq_usernameKey") {
-				w.Write([]byte("-1"))
-			} else {
-				w.Write([]byte("-4"))
-			}
+		if isDuplicate(err) {
+			w.Write([]byte("-4"))
 			return
 		}
 		log.Println("register insert:", err)

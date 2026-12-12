@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 	"time"
@@ -152,10 +153,27 @@ func HandleCheckWiki(w http.ResponseWriter, r *http.Request) {
 		w.Write([]byte("-2"))
 		return
 	}
-	// flag flip + new value in a single query (MariaDB 10.5+)
 	var checked int
-	err = DB.QueryRow(`UPDATE guides SET checked = IF(checked = 1, 0, 1) WHERE ID = ? RETURNING checked`, guide.ID).Scan(&checked)
+	tx, err := DB.Begin()
 	if err != nil {
+		log.Println("guide toggle:", err)
+		w.Write([]byte("-1"))
+		return
+	}
+	defer tx.Rollback()
+	if _, err = tx.Exec(`UPDATE guides SET checked = CASE WHEN checked = 1 THEN 0 ELSE 1 END WHERE ID = ?`, guide.ID); err != nil {
+		log.Println("guide toggle:", err)
+		w.Write([]byte("-1"))
+		return
+	}
+	if err = tx.QueryRow(`SELECT checked FROM guides WHERE ID = ?`, guide.ID).Scan(&checked); err != nil {
+		log.Println("guide toggle:", err)
+		w.Write([]byte("-1"))
+		return
+	}
+	err = tx.Commit()
+	if err != nil {
+		log.Println("guide toggle:", err)
 		w.Write([]byte("-1"))
 		return
 	}
