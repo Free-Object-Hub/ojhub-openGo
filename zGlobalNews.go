@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"net/http"
@@ -97,9 +98,11 @@ func NewsGetOne(w http.ResponseWriter, r *http.Request) {
 	)
 	g, _ := errgroup.WithContext(r.Context())
 	g.Go(func() error {
-		var err error
 		news, err = NEWSfetchById(id)
-		return err
+		if err != nil {
+			log.Println(err)
+		}
+		return errors.New("[\"NONE\"]")
 	})
 	g.Go(func() error {
 		var err error
@@ -107,7 +110,7 @@ func NewsGetOne(w http.ResponseWriter, r *http.Request) {
 		return err
 	})
 	if err := g.Wait(); err != nil {
-		http.Error(w, err.Error(), http.StatusInternalServerError)
+		http.Error(w, err.Error(), 200)
 		return
 	}
 	//
