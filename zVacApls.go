@@ -102,15 +102,11 @@ func GetOneVac(w http.ResponseWriter, r *http.Request) {
 	}
 	userID := 0
 	if token := GetUserToken(r); token != "" {
-		user, err := GetUserByToken(token)
-		if err != nil {
-			http.Error(w, "Error with user", http.StatusInternalServerError)
-			fmt.Fprint(w, err)
+		uId, ok := optionalUserId(w, r)
+		if !ok {
 			return
 		}
-		if user != nil {
-			userID = user.UserId
-		}
+		userID = uId
 	}
 	result, err := GetVacancyPage(vacID, userID)
 	if errors.Is(err, ErrVacancyNotFound) {

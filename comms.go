@@ -177,7 +177,6 @@ func COMMmodify(id int, text string) error {
 		text,
 		id,
 	)
-
 	return err
 }
 

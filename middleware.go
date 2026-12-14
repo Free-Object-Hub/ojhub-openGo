@@ -9,10 +9,11 @@ package main
  */
 
 import (
+	"database/sql"
+	"errors"
 	"html"
+	"log"
 	"net/http"
-	//
-	_ "github.com/go-sql-driver/mysql"
 )
 
 /*
@@ -107,6 +108,23 @@ func RequirePerms(w http.ResponseWriter, r *http.Request) (*User, bool) {
 		return nil, false
 	}
 	return user, true
+}
+
+func optionalUserId(w http.ResponseWriter, r *http.Request) (int, bool) {
+	token := GetUserToken(r)
+	if token == "" {
+		return 0, true
+	}
+	user, err := GetUserByToken(token)
+	if err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return 0, true
+		}
+		log.Println("optionalUserId:", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return 0, false
+	}
+	return user.UserId, true
 }
 
 func truncateRunes(s string, maxLen int) string {

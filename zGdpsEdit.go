@@ -15,7 +15,7 @@ func EditGdpsItem(
 	mask int, language string, gdpsId int,
 ) error {
 	_, err := DB.Exec(
-		`UPDATE gdpses SET channel=?, title=?, link=?, img=?, ban=?, description=?, short=?, tags=?, os=?, mask=?, language=?, editCount=editCount+1 WHERE ID=?`,
+		`UPDATE gdpses SET checked=0, channel=?, title=?, link=?, img=?, ban=?, description=?, short=?, tags=?, os=?, mask=?, language=?, editCount=editCount+1 WHERE ID=?`,
 		channel, title, link, img, ban, description, short, tags, os, mask, language, gdpsId,
 	)
 	if err != nil {

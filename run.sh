@@ -4,6 +4,8 @@ export SQL_USER="ojhub"
 export SQL_PASSWD="passwd"
 export SQL_HOST="localhost"
 export SQL_PORT="3306"
+export DB_DRIVER="mysql"
+export MYSQL_DSN="${SQL_USER}:${SQL_PASSWD}@tcp(${SQL_HOST}:${SQL_PORT})/${SQL_DB}?charset=utf8mb4&parseTime=true&loc=Local"
 export SQLITE_PATH="ojhub.db"
 
 export RAMDB_HOST="localhost"

@@ -101,8 +101,9 @@ func NewsGetOne(w http.ResponseWriter, r *http.Request) {
 		news, err = NEWSfetchById(id)
 		if err != nil {
 			log.Println(err)
+			return errors.New("[\"NONE\"]")
 		}
-		return errors.New("[\"NONE\"]")
+		return nil
 	})
 	g.Go(func() error {
 		var err error

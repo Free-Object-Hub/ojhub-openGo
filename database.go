@@ -91,6 +91,24 @@ func InitDB() {
 	log.Printf("> Successfully opened %s database", driverName)
 }
 
+func upsert(update string, updArgs []any, insert string, insArgs []any) error {
+	for try := 0; try < 2; try++ {
+		res, err := DB.Exec(update, updArgs...)
+		if err != nil {
+			return err
+		}
+		if n, _ := res.RowsAffected(); n > 0 {
+			return nil
+		}
+		if _, err := DB.Exec(insert, insArgs...); err == nil {
+			return nil
+		} else if !isDuplicate(err) {
+			return err
+		}
+	}
+	return errors.New("upsert: conflict retry exhausted")
+}
+
 func isDuplicate(err error) bool {
 	var me *mysql.MySQLError
 	if errors.As(err, &me) {

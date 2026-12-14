@@ -24,6 +24,7 @@ func WorksGet(w http.ResponseWriter, r *http.Request) {
 	}
 	works, err := WORKfetchByUserId(userId)
 	if err != nil {
+		log.Println(err)
 		fmt.Fprint(w, "-3")
 		return
 	}

@@ -56,15 +56,11 @@ type PushSubscription struct {
 }
 
 func SaveSubscription(userId, deviceId int, endpoint, p256dh, auth, userAgent string) error {
-	_, err := DB.Exec(
-		`INSERT INTO pushs (userId, deviceId, endpoint, p256dh, auth, userAgent, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)
-		ON DUPLICATE KEY UPDATE
-		userId = VALUES(userId),
-		deviceId = VALUES(deviceId),
-		p256dh = VALUES(p256dh),
-		auth = VALUES(auth),
-		userAgent = VALUES(userAgent)`,
-		userId, deviceId, endpoint, p256dh, auth, userAgent, time.Now().Unix(),
+	err := upsert(
+		`UPDATE pushs SET userId = ?, deviceId = ?, p256dh = ?, auth = ?, userAgent = ? WHERE endpoint = ?`,
+		[]any{userId, deviceId, p256dh, auth, userAgent, endpoint},
+		`INSERT INTO pushs (userId, deviceId, endpoint, p256dh, auth, userAgent, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+		[]any{userId, deviceId, endpoint, p256dh, auth, userAgent, time.Now().Unix()},
 	)
 	if err != nil {
 		return fmt.Errorf("failed to save subscription: %w", err)

@@ -59,7 +59,7 @@ func WORKfetchById(ID int) (*WorksRow, error) {
 	query := `SELECT w.ID, w.userId, w.title, w.text, w.tags, w.linkType, w.gdps, w.gdpsChecked, w.date,
 			g.title AS gTitle, g.channel AS gChannel
 		FROM works w
-		LEFT JOIN gdpses g ON w.linkType = 0 AND CAST(w.gdps AS UNSIGNED) = g.ID
+		LEFT JOIN gdpses g ON w.linkType = 0 AND CAST(w.gdps AS INTEGER) = g.ID
 		WHERE w.ID = ?`
 	if err := DB.Get(&row, query, ID); err != nil {
 		return nil, fmt.Errorf("failed to get work row: %w", err)
@@ -72,8 +72,8 @@ func WORKfetchByUserId(userId int) ([]WorksRow, error) {
 	query := `SELECT w.ID, w.title, w.text, w.tags, w.linkType, w.gdps, w.gdpsChecked, w.date,
 			g.title AS gTitle, g.channel AS gChannel
 		FROM works w
-		LEFT JOIN gdpses g ON w.linkType = 0 AND CAST(w.gdps AS UNSIGNED) = g.ID
-		WHERE w.userId = ? ORDER BY ID DESC`
+		LEFT JOIN gdpses g ON w.linkType = 0 AND CAST(w.gdps AS INTEGER) = g.ID
+		WHERE w.userId = ? ORDER BY w.ID DESC`
 	if err := DB.Select(&rows, query, userId); err != nil {
 		return nil, fmt.Errorf("failed to get works by userId: %w", err)
 	}
@@ -101,9 +101,10 @@ func AddWork(userId int, title, text, tags string, mask, linkType int, gdps stri
 func EditWork(workId, userId int, title, text string, linkType int, gdps string) (int, error) {
 	result, err := DB.Exec(
 		`UPDATE works
-		 SET title = ?, text = ?, linkType = ?, gdps = ?, gdpsChecked = IF(gdps <> ?, 0, gdpsChecked)
+		 SET gdpsChecked = CASE WHEN gdps <> ? THEN 0 ELSE gdpsChecked END,
+			 title = ?, text = ?, linkType = ?, gdps = ?
 		 WHERE ID = ? AND userId = ?`,
-		title, text, linkType, gdps, gdps, workId, userId,
+		gdps, title, text, linkType, gdps, workId, userId,
 	)
 	if err != nil {
 		return 0, fmt.Errorf("failed to edit work: %w", err)
@@ -126,10 +127,16 @@ func DeleteWork(workId, userId int) (int, error) {
 
 func ToggleWorkVerification(workId, verifierUserId int) (int, error) {
 	result, err := DB.Exec(
-		`UPDATE works w
-		 JOIN gdpses g ON CAST(w.gdps AS UNSIGNED) = g.ID
-		 SET w.gdpsChecked = 1 - w.gdpsChecked
-		 WHERE w.ID = ? AND w.linkType = 0 AND g.author = ?`,
+		`UPDATE works
+		 SET gdpsChecked = 1 - gdpsChecked
+		 WHERE ID = ?
+		   AND linkType = 0
+		   AND EXISTS (
+		       SELECT 1
+		       FROM gdpses g
+		       WHERE CAST(works.gdps AS INTEGER) = g.ID
+		         AND g.author = ?
+		   )`,
 		workId, verifierUserId,
 	)
 	if err != nil {

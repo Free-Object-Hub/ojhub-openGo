@@ -6,8 +6,6 @@ import (
 	"log"
 	"net/http"
 	"strconv"
-	//
-	_ "github.com/go-sql-driver/mysql"
 )
 
 func fullSearch(w http.ResponseWriter, r *http.Request) {
@@ -45,19 +43,16 @@ func fullSearch(w http.ResponseWriter, r *http.Request) {
 			channel = c
 		}
 	}
-	token := GetUserToken(r)
 	userId := 0
 
 	// Crutches for separate channels
 	// In vacancies we honestly pass userId
-	if token != "" && channel == -5 {
-		user, err := GetUserByToken(token)
-		if err != nil {
-			http.Error(w, "Error with user", http.StatusInternalServerError)
-			fmt.Fprint(w, err)
+	if channel == -5 {
+		uid, ok := optionalUserId(w, r)
+		if !ok {
 			return
 		}
-		userId = user.UserId
+		userId = uid
 	}
 	// In guides our userId is actually the wiki id
 	if channel == -2 {
@@ -113,17 +108,6 @@ func fullSearch(w http.ResponseWriter, r *http.Request) {
 	var result interface{}
 	switch channel {
 	case -5:
-		token := GetUserToken(r)
-		userId := 0
-		if token != "" {
-			user, err := GetUserByToken(token)
-			if err != nil {
-				http.Error(w, "Error with user", http.StatusInternalServerError)
-				fmt.Fprint(w, err)
-				return
-			}
-			userId = user.UserId
-		}
 		if vacans, ok := data.([]Vacancy); ok {
 			shortWikis := make([]Vacan, 0, len(vacans))
 			for _, vac := range vacans {
@@ -189,18 +173,10 @@ func wikiSearch(w http.ResponseWriter, r *http.Request) {
 }
 
 func vacsSearch(w http.ResponseWriter, r *http.Request) {
-	token := GetUserToken(r)
-	userId := 0
-	if token != "" {
-		user, err := GetUserByToken(token)
-		if err != nil {
-			http.Error(w, "Error with user", http.StatusInternalServerError)
-			fmt.Fprint(w, err)
-			return
-		}
-		userId = user.UserId
+	userId, ok := optionalUserId(w, r)
+	if !ok {
+		return
 	}
-
 	page, _ := strconv.Atoi(r.URL.Query().Get("page"))
 	vacsPre, err := NewVacsFinder(userId, 0, -5, page, []int{}, []int{}, "", 0)
 	if err != nil {

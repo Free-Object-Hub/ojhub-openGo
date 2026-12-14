@@ -269,9 +269,7 @@ func PollVote(w http.ResponseWriter, r *http.Request) {
 	if mask == 0 {
 		_, err = DB.Exec("DELETE FROM pollVotes WHERE newsId = ? AND userId = ?", newsId, user.UserId)
 	} else {
-		_, err = DB.Exec(
-			"INSERT INTO pollVotes (newsId, userId, mask) VALUES (?,?,?) ON DUPLICATE KEY UPDATE mask = VALUES(mask)",
-			newsId, user.UserId, mask)
+		_, err = DB.Exec("REPLACE INTO pollVotes (newsId, userId, mask) VALUES (?,?,?)", newsId, user.UserId, mask)
 	}
 	if err != nil {
 		log.Println("poll vote:", err)

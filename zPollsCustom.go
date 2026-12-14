@@ -54,9 +54,9 @@ func PollCustomVote(w http.ResponseWriter, r *http.Request) {
 	if text == "" {
 		_, err = DB.Exec("DELETE FROM pollCustomAnswers WHERE newsId = ? AND userId = ?", newsId, user.UserId)
 	} else {
-		_, err = DB.Exec(
-			"INSERT INTO pollCustomAnswers (newsId, userId, txt) VALUES (?,?,?) ON DUPLICATE KEY UPDATE txt = VALUES(txt)",
-			newsId, user.UserId, text)
+		err = upsert(
+			"UPDATE pollCustomAnswers SET txt = ? WHERE newsId = ? AND userId = ?", []any{text, newsId, user.UserId},
+			"INSERT INTO pollCustomAnswers (newsId, userId, txt) VALUES (?,?,?)", []any{newsId, user.UserId, text})
 	}
 	if err != nil {
 		log.Println("poll custom vote:", err)

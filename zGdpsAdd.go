@@ -142,6 +142,7 @@ func gdpsAddHandler(w http.ResponseWriter, r *http.Request, contentType int) {
 	)
 	if err != nil {
 		w.Write([]byte("-1"))
+		log.Println(err)
 		return
 	}
 
