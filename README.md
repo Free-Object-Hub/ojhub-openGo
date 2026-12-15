@@ -22,6 +22,7 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 
 ## Current infrastructure:
 - Go 1.27
+- MariaDB optional (instead of SQLite)
 
 ## Long-term goal:
 - Absolute portability
@@ -32,9 +33,21 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 
 ## Federation?
 YES! i'm really want to create centralized federation  
-  
-### How?
-Object Hub node - standalone openGo-instance, part of our fedetation. Any changes here (like project verification, or gain admin access) are local  
-Object Hub head node - standalone openGo-instance, part of our fedetation. Any changes here are global and will be sent to every node  
+Sorry it's hard to type these things on english so i continue on russian  
+
+### Как?
+Сервера Object Hub потенциально будут делиться на 2 разных класса  
+OjHub node - самостоятельный инстанс сервера связанный федеральным протоколом. Все местные изменения (например верификация проекта) являются локальными
+OjHub head node - инстанс сервера с супер-правами. Все местные изменения являются глобальными и рассылаются остальным участникам федерации
+
+### Почему не реплика?
+Задача федерального протокола - сделать так чтобы каждый хоть сколь нибуть технически грамотный участник OSC мог поднять свой object hub хоть на не-прошитом роутере. Ну и заодно чтобы я и сам мог поднимать локальные ноды для различных стран, не будут же австралийцы слать запросы прямиком в германию  
+
+### Проблемы?
+Главная проблема - openGo. Сам по себе сервер намертво пришит к локальным состояниям, и лишь создание одних только федеральных идектификаторов это уже проект на недели, если не месяцы  
+Вместе с этим, на сервере придётся реализовать механизм экспорта и импорта данных, так и чтобы соответствовать GDPR, так и чтобы миграция между федеральными нодами не становилась квестом со звёздочкой  
+
+### Что уходит в собственность федераций?
+Я не уверен что тут нужен какой-то обширный скоуп, поэтому на первое время ограничусь лишь проектами, новостями, и вакансиями, ВОЗМОЖНО портфолио. Вики, комментарии, и много всякого прочего останется локальным - так в первое время почти не будет конфликтов  
 
 TODO: Everything i guess
