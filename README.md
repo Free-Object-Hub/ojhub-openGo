@@ -35,6 +35,8 @@ vi run.sh # Update the VERS_DIR variable
 sh run.sh
 ```
 If you're using SQLite, openGo will automatically initialize the database on startup. No additional database setup is required  
+  
+After startup, check `http://localhost/loader`, if you can see "OJHUB LOADER 1.40" - openGo is working  
 
 # A bit of reference information
 openGo was made in 8 days based on a miraculously found prototype on an almost dead HDD.  
