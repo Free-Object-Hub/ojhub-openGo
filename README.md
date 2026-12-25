@@ -9,6 +9,33 @@ Object hub - a platform for the Object Show Community, with emphasis on its own 
 nodejs 150 megabytes RAM idle, openGo 13 megabytes idle, as they say - think about it.  
 Correction from mid-September - openGo became Standalone, but its idle is still 25 megabytes
 
+# Run openGo on your device
+
+## Supported platforms
+- FreeBSD - Tier 1 (primary platform)
+- Android (via Termux) - Tier 1 (primary platform)
+- Any Linux-based OS
+- Windows (experimental and untested)
+
+## Requirements
+- Go 1.27+
+- MariaDB (optional, SQLite is used by default)
+- Object Hub Web Client (required to use the server)
+
+## Let's go!
+```sh
+git clone https://github.com/Free-Object-Hub/ojhub-cli.git
+git clone https://github.com/Free-Object-Hub/ojhub-openGo.git
+
+cd ojhub-openGo
+
+vi run.sh # Update the VERS_DIR variable
+          # You can simply set it to "../ojhub-cli"
+
+sh run.sh
+```
+If you're using SQLite, openGo will automatically initialize the database on startup. No additional database setup is required  
+
 # A bit of reference information
 openGo was made in 8 days based on a miraculously found prototype on an almost dead HDD.  
 In these 8 days I vibe-coded 50% of Object hub API and rolled it out to production.  
@@ -19,10 +46,6 @@ The Object hub engine was historically created back when I (MIOBOMB) was 15 year
 - Historical layer (everything is already in Russian everywhere)  
 - I'm still not strong in English  
 - Maintaining a relatively unified style everywhere  
-
-## Current infrastructure:
-- Go 1.27
-- MariaDB optional (instead of SQLite)
 
 ## Long-term goal:
 - Absolute portability
